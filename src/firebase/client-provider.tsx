@@ -1,5 +1,5 @@
 'use client';
-import { useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { FirebaseProvider, type FirebaseServices } from './provider';
 import { initializeFirebase } from '.';
 
@@ -8,17 +8,17 @@ export function FirebaseClientProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const firebaseServices = useMemo<FirebaseServices | null>(() => {
-    if (typeof window !== 'undefined') {
-      return initializeFirebase();
-    }
-    return null;
+  const [services, setServices] = useState<FirebaseServices | null>(null);
+
+  useEffect(() => {
+    setServices(initializeFirebase());
   }, []);
 
-  if (!firebaseServices) {
-    // Return a loading state or null during server-side rendering
+  if (!services) {
+    // During SSR and initial client render, return null
+    // to match the server's output and avoid hydration errors.
     return null;
   }
 
-  return <FirebaseProvider {...firebaseServices}>{children}</FirebaseProvider>;
+  return <FirebaseProvider {...services}>{children}</FirebaseProvider>;
 }
