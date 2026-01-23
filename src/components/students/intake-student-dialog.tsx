@@ -53,7 +53,7 @@ const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }).optional().or(z.literal('')),
   course: z.string({ required_error: 'Please select a course.' }),
   batch: z.string().optional(),
-  joiningDate: z.date({ required_error: "Joining date is required." }),
+  joiningDate: z.string({ required_error: "A joining date is required." }).min(1, 'A joining date is required.'),
   address: z.string().optional(),
 
   // Fee details
@@ -115,6 +115,7 @@ export function IntakeStudentDialog() {
       phone: '',
       email: '',
       batch: '',
+      joiningDate: '',
       address: '',
       payment_mode: 'Full',
     },
@@ -217,36 +218,11 @@ export function IntakeStudentDialog() {
                             control={form.control}
                             name="joiningDate"
                             render={({ field }) => (
-                                <FormItem className="flex flex-col">
+                                <FormItem>
                                 <FormLabel>Joining Date *</FormLabel>
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                    <FormControl>
-                                        <Button
-                                        variant={"outline"}
-                                        className={cn(
-                                            "pl-3 text-left font-normal",
-                                            !field.value && "text-muted-foreground"
-                                        )}
-                                        >
-                                        {field.value ? (
-                                            format(field.value, "dd/MM/yyyy")
-                                        ) : (
-                                            <span>Pick a date</span>
-                                        )}
-                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                        </Button>
-                                    </FormControl>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                        mode="single"
-                                        selected={field.value}
-                                        onSelect={field.onChange}
-                                        initialFocus
-                                    />
-                                    </PopoverContent>
-                                </Popover>
+                                <FormControl>
+                                    <Input placeholder="YYYY-MM-DD" {...field} />
+                                </FormControl>
                                 <FormMessage />
                                 </FormItem>
                             )}

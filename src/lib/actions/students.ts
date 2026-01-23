@@ -59,7 +59,7 @@ export async function addStudent(db: Firestore, data: FormValues): Promise<void>
         email: data.email,
         course: data.course,
         batch: data.batch,
-        joiningDate: data.joiningDate ? data.joiningDate.toISOString().split('T')[0] : undefined,
+        joiningDate: data.joiningDate,
         address: data.address,
         feeAmount,
         paidAmount,
