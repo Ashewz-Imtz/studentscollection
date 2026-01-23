@@ -1,12 +1,10 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/page-header';
 import {
   Table,
@@ -17,71 +15,75 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { students } from '@/lib/data';
-import { cn, formatCurrency } from '@/lib/utils';
-import { PlusCircle } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Plus, Search, FileText, Eye, Send } from 'lucide-react';
 
 export default function StudentsPage() {
   return (
     <>
-      <PageHeader title="Students">
+      <PageHeader title="Student Directory">
         <Button>
-          <PlusCircle className="mr-2" />
-          Add Student
+          <Plus className="mr-2 h-4 w-4" />
+          Intake Student
         </Button>
       </PageHeader>
+
+      <div className="flex items-center gap-4 mb-6">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Search by name, ID or parent..." className="pl-10" />
+        </div>
+        <span className="text-sm text-muted-foreground">Or</span>
+        <Button variant="outline">
+          <FileText className="mr-2 h-4 w-4" />
+          Export CSV
+        </Button>
+      </div>
+
       <Card>
-        <CardHeader>
-          <CardTitle>Student List</CardTitle>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
                 <TableHead>Student ID</TableHead>
-                <TableHead className="text-right">Amount Due</TableHead>
-                <TableHead className="text-center">Status</TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Course</TableHead>
+                <TableHead>Parent Contact</TableHead>
+                <TableHead>Mirror Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {students.map((student) => (
                 <TableRow key={student.id}>
+                  <TableCell className="font-mono text-sm">{student.id}</TableCell>
+                  <TableCell className="font-medium">{student.name}</TableCell>
+                  <TableCell>{student.course}</TableCell>
+                  <TableCell>{student.parentContact}</TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={student.avatar} alt={student.name} />
-                        <AvatarFallback>
-                          {student.name.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="font-medium">{student.name}</div>
-                        <div className="text-sm text-muted-foreground">
-                          {student.email}
-                        </div>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="font-mono text-sm">
-                    {student.id}
-                  </TableCell>
-                  <TableCell className="text-right font-medium">
-                    {formatCurrency(student.amountDue)}
-                  </TableCell>
-                  <TableCell className="text-center">
                     <Badge
                       variant="outline"
-                      className={cn('border-none', {
-                        'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300':
+                      className={cn('capitalize', {
+                        'border-green-200 bg-green-100 text-green-800 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300':
                           student.status === 'Paid',
-                        'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300':
-                          student.status === 'Pending',
-                        'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300':
+                        'border-red-200 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300':
                           student.status === 'Overdue',
+                        'border-yellow-200 bg-yellow-100 text-yellow-800 dark:border-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300':
+                          student.status === 'Partial',
                       })}
                     >
                       {student.status}
                     </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Send className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

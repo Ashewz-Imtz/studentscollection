@@ -36,14 +36,14 @@ export function UserNav() {
                 alt="User avatar"
                 data-ai-hint={userAvatar?.imageHint}
               />
-              <AvatarFallback>SC</AvatarFallback>
+              <AvatarFallback>AU</AvatarFallback>
             </Avatar>
             <div className="text-left group-data-[collapsible=icon]:hidden">
               <p className="font-medium text-sm text-sidebar-foreground">
                 Admin User
               </p>
               <p className="text-xs text-sidebar-foreground/70">
-                admin@school.com
+                SUPER_ADMIN
               </p>
             </div>
           </Button>
@@ -53,7 +53,7 @@ export function UserNav() {
             <div className="flex flex-col space-y-1">
               <p className="text-sm font-medium leading-none">Admin User</p>
               <p className="text-xs leading-none text-muted-foreground">
-                admin@school.com
+                SUPER_ADMIN
               </p>
             </div>
           </DropdownMenuLabel>
