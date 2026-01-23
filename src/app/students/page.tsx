@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/table';
 import { students as initialStudents } from '@/lib/data';
 import { cn } from '@/lib/utils';
-import { Search, FileText, Eye, Send } from 'lucide-react';
+import { Search, FileText, Eye, Send, Save } from 'lucide-react';
 import {
   IntakeStudentDialog,
   type FormValues,
@@ -68,6 +68,10 @@ export default function StudentsPage() {
   return (
     <>
       <PageHeader title="Student Directory">
+        <Button>
+          <Save className="mr-2 h-4 w-4" />
+          Save
+        </Button>
         <IntakeStudentDialog onAddStudent={handleAddStudent} />
       </PageHeader>
 
