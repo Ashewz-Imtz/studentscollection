@@ -14,6 +14,7 @@ type MetricCardProps = {
   icon: LucideIcon;
   change: string;
   changeType: 'increase' | 'decrease';
+  isCurrency?: boolean;
 };
 
 export function MetricCard({
@@ -22,6 +23,7 @@ export function MetricCard({
   icon: Icon,
   change,
   changeType,
+  isCurrency = true,
 }: MetricCardProps) {
   const isIncrease = changeType === 'increase';
 
@@ -32,7 +34,7 @@ export function MetricCard({
         <Icon className="h-4 w-4 text-muted-foreground" />
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{formatCurrency(value)}</div>
+        <div className="text-2xl font-bold">{isCurrency ? formatCurrency(value) : value}</div>
         <p
           className={cn(
             'text-xs text-muted-foreground flex items-center',
@@ -44,7 +46,7 @@ export function MetricCard({
           ) : (
             <ArrowDown className="h-3 w-3 mr-1" />
           )}
-          {change} from last month
+          {change}
         </p>
       </CardContent>
     </Card>

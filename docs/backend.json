@@ -58,6 +58,99 @@
                 "course",
                 "feeAmount"
             ]
+        },
+        "FeePlan": {
+            "title": "Fee Plan",
+            "description": "Defines the structure for student fee payments, including installments, discounts, and late fees.",
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "description": "A unique name for the fee plan."
+                },
+                "totalFee": {
+                    "type": "number",
+                    "description": "The total fee amount before any discounts."
+                },
+                "installmentType": {
+                    "type": "string",
+                    "enum": ["Monthly", "Weekly", "Custom"],
+                    "description": "The frequency of installments."
+                },
+                "numberOfInstallments": {
+                    "type": "number",
+                    "description": "The total number of installments."
+                },
+                "lateFeeType": {
+                    "type": "string",
+                    "enum": ["None", "Fixed", "Percentage"],
+                    "description": "The type of penalty for late payments."
+                },
+                "lateFeeValue": {
+                    "type": "number",
+                    "description": "The value for the late fee (either a fixed amount or a percentage)."
+                },
+                "discountType": {
+                    "type": "string",
+                    "enum": ["None", "Flat", "Percentage"],
+                    "description": "The type of discount to apply."
+                },
+                "discountAmount": {
+                    "type": "number",
+                    "description": "The value of the discount."
+                },
+                "discountReason": {
+                    "type": "string",
+                    "description": "The reason for the discount."
+                }
+            },
+            "required": ["name", "totalFee", "installmentType", "numberOfInstallments"]
+        },
+        "Installment": {
+            "title": "Installment",
+            "description": "Represents a single installment payment for a student.",
+            "type": "object",
+            "properties": {
+                "studentId": { "type": "string" },
+                "feePlanId": { "type": "string" },
+                "installmentNumber": { "type": "number" },
+                "dueDate": { "type": "string", "format": "date" },
+                "amount": { "type": "number" },
+                "penaltyAmount": { "type": "number" },
+                "status": {
+                    "type": "string",
+                    "enum": ["Pending", "Paid", "Overdue"]
+                },
+                "paidDate": { "type": "string", "format": "date" }
+            },
+            "required": ["studentId", "feePlanId", "installmentNumber", "dueDate", "amount", "status"]
+        },
+        "Payment": {
+            "title": "Payment",
+            "description": "Records a payment made by a student.",
+            "type": "object",
+            "properties": {
+                "studentId": { "type": "string" },
+                "installmentId": { "type": "string" },
+                "amountPaid": { "type": "number" },
+                "paymentDate": { "type": "string", "format": "date" },
+                "paymentMethod": { "type": "string" },
+                "reference": { "type": "string" }
+            },
+            "required": ["studentId", "installmentId", "amountPaid", "paymentDate"]
+        },
+        "Refund": {
+            "title": "Refund",
+            "description": "Records a refund issued to a student.",
+            "type": "object",
+            "properties": {
+                "studentId": { "type": "string" },
+                "amount": { "type": "number" },
+                "date": { "type": "string", "format": "date" },
+                "reason": { "type": "string" },
+                "paymentReference": { "type": "string" }
+            },
+            "required": ["studentId", "amount", "date", "reason"]
         }
     },
     "auth": {
@@ -69,6 +162,22 @@
                 "$ref": "#/backend/entities/Student"
             },
             "description": "Stores individual student records."
+        },
+        "/feePlans/{feePlanId}": {
+            "schema": { "$ref": "#/backend/entities/FeePlan" },
+            "description": "Stores fee plan templates."
+        },
+        "/students/{studentId}/installments/{installmentId}": {
+             "schema": { "$ref": "#/backend/entities/Installment" },
+            "description": "Stores all installments for a specific student."
+        },
+        "/payments/{paymentId}": {
+             "schema": { "$ref": "#/backend/entities/Payment" },
+            "description": "Stores all payment records."
+        },
+        "/refunds/{refundId}": {
+             "schema": { "$ref": "#/backend/entities/Refund" },
+            "description": "Stores all refund records."
         }
     }
 }

@@ -3,29 +3,64 @@ export const dashboardMetrics = [
     id: 'receivable',
     title: 'Total Receivable',
     value: 125000,
-    change: '+12.5%',
+    change: '+12.5% from last month',
     changeType: 'increase',
   },
   {
     id: 'collected',
     title: 'Collected',
     value: 85000,
-    change: '+20.1%',
+    change: '+20.1% from last month',
     changeType: 'increase',
   },
   {
     id: 'pending',
     title: 'Pending',
     value: 25000,
-    change: '-5.2%',
+    change: '-5.2% from last month',
     changeType: 'decrease',
   },
   {
     id: 'overdue',
     title: 'Overdue',
     value: 15000,
-    change: '+3.8%',
+    change: '+3.8% from last month',
     changeType: 'increase',
+  },
+];
+
+export const installmentMetrics = [
+  {
+    id: 'overdue_students',
+    title: 'Overdue Students',
+    value: 5,
+    change: '2 new today',
+    changeType: 'increase',
+    isCurrency: false,
+  },
+  {
+    id: 'todays_collection',
+    title: 'Today\'s Collection',
+    value: 15000,
+    change: '+5% from yesterday',
+    changeType: 'increase',
+    isCurrency: true,
+  },
+  {
+    id: 'upcoming_dues',
+    title: 'Upcoming Dues (7d)',
+    value: 22000,
+    change: '-10% from last week',
+    changeType: 'decrease',
+    isCurrency: true,
+  },
+  {
+    id: 'penalty_collected',
+    title: 'Penalty Collected',
+    value: 500,
+    change: '+1% from last month',
+    changeType: 'increase',
+    isCurrency: true,
   },
 ];
 
