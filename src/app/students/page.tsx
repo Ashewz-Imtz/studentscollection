@@ -18,13 +18,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn, formatCurrency } from '@/lib/utils';
-import { Search, FileText, Eye, Send } from 'lucide-react';
+import { Search, FileText, Eye, Send, Wallet } from 'lucide-react';
 import { IntakeStudentDialog } from '@/components/students/intake-student-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -43,6 +39,11 @@ export type Student = {
   joiningDate?: string;
   address?: string;
   status: StudentStatus;
+  installment_plan_id?: string;
+  next_due_date?: string;
+  installment_status?: 'On Track' | 'Overdue';
+  installment_type?: 'Monthly' | 'Weekly' | 'Custom';
+  finance_provider?: string;
 };
 
 export default function StudentsPage() {
@@ -51,15 +52,20 @@ export default function StudentsPage() {
     firestore ? collection(firestore, 'students') : null
   );
 
-  const [activeTab, setActiveTab] = useState('pending');
+  const [activeTab, setActiveTab] = useState<'pending' | 'paid' | 'finance'>(
+    'pending'
+  );
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { pendingStudents, paidStudents } = useMemo(() => {
+  const { pendingStudents, paidStudents, financeStudents } = useMemo(() => {
     const pending: Student[] = [];
     const paid: Student[] = [];
+    const finance: Student[] = [];
     if (students) {
       students.forEach((student) => {
-        if (
+        if (student.installment_plan_id) {
+          finance.push(student);
+        } else if (
           (student.balance && student.balance > 0) ||
           student.status === 'Pending' ||
           student.status === 'Partial' ||
@@ -71,12 +77,26 @@ export default function StudentsPage() {
         }
       });
     }
-    return { pendingStudents: pending, paidStudents: paid };
+    return { pendingStudents: pending, paidStudents: paid, financeStudents: finance };
   }, [students]);
 
   const displayedStudents = useMemo(() => {
-    const listToFilter =
-      activeTab === 'pending' ? pendingStudents : paidStudents;
+    let listToFilter: Student[];
+    switch (activeTab) {
+      case 'pending':
+        listToFilter = pendingStudents;
+        break;
+      case 'paid':
+        listToFilter = paidStudents;
+        break;
+
+      case 'finance':
+        listToFilter = financeStudents;
+        break;
+      default:
+        listToFilter = [];
+    }
+
     if (!searchQuery) {
       return listToFilter;
     }
@@ -85,11 +105,89 @@ export default function StudentsPage() {
         s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         s.id.substring(0, 6).toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [activeTab, pendingStudents, paidStudents, searchQuery]);
+  }, [activeTab, pendingStudents, paidStudents, financeStudents, searchQuery]);
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(event.target.value);
   };
+
+  const renderDefaultRow = (student: Student) => (
+    <TableRow key={student.id}>
+      <TableCell className="font-mono text-sm">
+        {student.id.substring(0, 6).toUpperCase()}
+      </TableCell>
+      <TableCell className="font-medium">{student.name}</TableCell>
+      <TableCell>{student.course}</TableCell>
+      <TableCell>
+        {student.balance != null ? formatCurrency(student.balance) : '-'}
+      </TableCell>
+      <TableCell>
+        <Badge
+          variant="outline"
+          className={cn('capitalize', {
+            'border-green-500/20 bg-green-500/10 text-green-700 dark:border-green-500/30 dark:bg-green-500/20 dark:text-green-400':
+              student.status === 'Paid',
+            'border-destructive/20 bg-destructive/10 text-destructive-foreground-intense dark:border-destructive/30 dark:bg-destructive/20 dark:text-red-400':
+              student.status === 'Overdue',
+            'border-yellow-500/20 bg-yellow-500/10 text-yellow-700 dark:border-yellow-500/30 dark:bg-yellow-500/20 dark:text-yellow-400':
+              student.status === 'Partial',
+            'border-blue-500/20 bg-blue-500/10 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-400':
+              student.status === 'Pending',
+          })}
+        >
+          {student.status}
+        </Badge>
+      </TableCell>
+      <TableCell className="text-right">
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="ghost" size="icon" className="h-8 w-8">
+            <Eye className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8">
+            <Send className="h-4 w-4" />
+          </Button>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+
+  const renderFinanceRow = (student: Student) => (
+    <TableRow key={student.id}>
+      <TableCell className="font-mono text-sm">
+        {student.id.substring(0, 6).toUpperCase()}
+      </TableCell>
+      <TableCell className="font-medium">{student.name}</TableCell>
+      <TableCell>{student.course}</TableCell>
+      <TableCell>{formatCurrency(student.feeAmount || 0)}</TableCell>
+      <TableCell>{formatCurrency(student.balance || 0)}</TableCell>
+      <TableCell>{student.installment_type || '-'}</TableCell>
+      <TableCell>{student.next_due_date || '-'}</TableCell>
+      <TableCell>
+        <Badge
+            variant="outline"
+            className={cn('capitalize', {
+                'border-blue-500/20 bg-blue-500/10 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-400':
+                student.installment_status === 'On Track',
+                'border-destructive/20 bg-destructive/10 text-destructive-foreground-intense dark:border-destructive/30 dark:bg-destructive/20 dark:text-red-400':
+                student.installment_status === 'Overdue',
+            })}
+        >
+            {student.installment_status}
+        </Badge>
+      </TableCell>
+      <TableCell>{student.finance_provider || '-'}</TableCell>
+      <TableCell className="text-right">
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="ghost" size="icon" className="h-8 w-8">
+            <Eye className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="sm" className="h-8">
+            Collect Installment
+          </Button>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
 
   return (
     <>
@@ -97,12 +195,14 @@ export default function StudentsPage() {
         <IntakeStudentDialog />
       </PageHeader>
 
-      <Tabs 
+      <Tabs
         defaultValue="pending"
-        onValueChange={(value) => setActiveTab(value as 'pending' | 'paid')}
+        onValueChange={(value) =>
+          setActiveTab(value as 'pending' | 'paid' | 'finance')
+        }
         className="mt-4"
       >
-        <TabsList className="grid w-full grid-cols-2 max-w-sm mb-6">
+        <TabsList className="grid w-full grid-cols-3 max-w-lg mb-6">
           <TabsTrigger value="pending" className="flex gap-2">
             Pending Fees
             <Badge variant="secondary">{pendingStudents.length}</Badge>
@@ -110,6 +210,11 @@ export default function StudentsPage() {
           <TabsTrigger value="paid" className="flex gap-2">
             Paid Fees
             <Badge variant="secondary">{paidStudents.length}</Badge>
+          </TabsTrigger>
+          <TabsTrigger value="finance" className="flex gap-2">
+            <Wallet className="h-4 w-4" />
+            Finance / Installments
+            <Badge variant="secondary">{financeStudents.length}</Badge>
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -135,14 +240,29 @@ export default function StudentsPage() {
         <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Student ID</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Course</TableHead>
-                <TableHead>Balance</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
+              {activeTab === 'finance' ? (
+                <TableRow>
+                  <TableHead>Student ID</TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Course</TableHead>
+                  <TableHead>Total Fee</TableHead>
+                  <TableHead>Balance</TableHead>
+                  <TableHead>Installment</TableHead>
+                  <TableHead>Next Due</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Provider</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              ) : (
+                <TableRow>
+                  <TableHead>Student ID</TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Course</TableHead>
+                  <TableHead>Balance</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              )}
             </TableHeader>
             <TableBody>
               {loading ? (
@@ -163,55 +283,37 @@ export default function StudentsPage() {
                     <TableCell>
                       <Skeleton className="h-6 w-20 rounded-full" />
                     </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-24" />
+                    </TableCell>
+                     {activeTab === 'finance' && <>
+                        <TableCell>
+                            <Skeleton className="h-4 w-24" />
+                        </TableCell>
+                        <TableCell>
+                            <Skeleton className="h-6 w-20 rounded-full" />
+                        </TableCell>
+                        <TableCell>
+                            <Skeleton className="h-4 w-24" />
+                        </TableCell>
+                     </>}
                     <TableCell className="text-right">
                       <Skeleton className="h-8 w-20" />
                     </TableCell>
                   </TableRow>
                 ))
+              ) : displayedStudents.length > 0 ? (
+                displayedStudents.map((student) =>
+                  activeTab === 'finance'
+                    ? renderFinanceRow(student)
+                    : renderDefaultRow(student)
+                )
               ) : (
-                displayedStudents?.map((student) => (
-                  <TableRow key={student.id}>
-                    <TableCell className="font-mono text-sm">
-                      {student.id.substring(0, 6).toUpperCase()}
-                    </TableCell>
-                    <TableCell className="font-medium">{student.name}</TableCell>
-                    <TableCell>{student.course}</TableCell>
-                    <TableCell>
-                      {student.balance != null ? formatCurrency(student.balance) : '-'}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant="outline"
-                        className={cn('capitalize', {
-                          'border-green-500/20 bg-green-500/10 text-green-700 dark:border-green-500/30 dark:bg-green-500/20 dark:text-green-400':
-                            student.status === 'Paid',
-                          'border-destructive/20 bg-destructive/10 text-destructive-foreground-intense dark:border-destructive/30 dark:bg-destructive/20 dark:text-red-400':
-                            student.status === 'Overdue',
-                          'border-yellow-500/20 bg-yellow-500/10 text-yellow-700 dark:border-yellow-500/30 dark:bg-yellow-500/20 dark:text-yellow-400':
-                            student.status === 'Partial',
-                          'border-blue-500/20 bg-blue-500/10 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-400':
-                            student.status === 'Pending',
-                        })}
-                      >
-                        {student.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <Send className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-               {!loading && displayedStudents.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-24 text-center">
+                  <TableCell
+                    colSpan={activeTab === 'finance' ? 10 : 6}
+                    className="h-24 text-center"
+                  >
                     No students found.
                   </TableCell>
                 </TableRow>

@@ -50,6 +50,29 @@
                 "status": {
                     "type": "string",
                     "enum": ["Paid", "Overdue", "Partial", "Pending"]
+                },
+                "installment_plan_id": {
+                    "type": "string",
+                    "description": "ID of the installment plan, if any."
+                },
+                "next_due_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Next installment due date."
+                },
+                "installment_status": {
+                    "type": "string",
+                    "enum": ["On Track", "Overdue"],
+                    "description": "Status of their installment plan."
+                },
+                "installment_type": {
+                    "type": "string",
+                    "enum": ["Monthly", "Weekly", "Custom"],
+                    "description": "Type of installment plan."
+                },
+                "finance_provider": {
+                    "type": "string",
+                    "description": "Name of the external finance provider, if any."
                 }
             },
             "required": [
