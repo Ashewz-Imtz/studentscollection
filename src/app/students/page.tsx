@@ -1,6 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { collection } from 'firebase/firestore';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import { useFirestore } from '@/firebase';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,71 +20,38 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { students as initialStudents } from '@/lib/data';
-import { cn } from '@/lib/utils';
-import { Search, FileText, Eye, Send, Save } from 'lucide-react';
-import {
-  IntakeStudentDialog,
-  type FormValues,
-} from '@/components/students/intake-student-dialog';
-import { useToast } from '@/hooks/use-toast';
+import { cn, formatCurrency } from '@/lib/utils';
+import { Search, FileText, Eye, Send } from 'lucide-react';
+import { IntakeStudentDialog } from '@/components/students/intake-student-dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 
-type StudentStatus = 'Paid' | 'Overdue' | 'Partial' | 'Pending';
+export type StudentStatus = 'Paid' | 'Overdue' | 'Partial' | 'Pending';
 
-type Student = {
+export type Student = {
   id: string;
   name: string;
   email?: string;
   phone?: string;
   course: string;
-  parentName: string;
-  parentEmail?: string;
-  parentPhone?: string;
+  batch?: string;
+  feeAmount?: number;
+  paidAmount?: number;
+  balance?: number;
+  joiningDate?: string;
+  address?: string;
   status: StudentStatus;
 };
 
 export default function StudentsPage() {
-  const [students, setStudents] = useState<Student[]>(
-    initialStudents.map((s) => ({
-      id: s.id,
-      name: s.name,
-      course: s.course,
-      parentName: s.parentContact,
-      status: s.status as StudentStatus,
-    }))
+  const firestore = useFirestore();
+  const { data: students, loading } = useCollection<Student>(
+    firestore ? collection(firestore, 'students') : null
   );
-  const { toast } = useToast();
-
-  const handleAddStudent = (newStudentData: FormValues) => {
-    const newStudent: Student = {
-      id: `S${(students.length + 1).toString().padStart(3, '0')}`,
-      name: newStudentData.name,
-      email: newStudentData.email,
-      phone: newStudentData.phone,
-      course: newStudentData.course,
-      parentName: newStudentData.parentName,
-      parentEmail: newStudentData.parentEmail,
-      parentPhone: newStudentData.parentPhone,
-      status: 'Pending',
-    };
-    setStudents((prevStudents) => [...prevStudents, newStudent]);
-  };
-
-  const handleSave = () => {
-    toast({
-      title: 'Students Saved',
-      description: 'The student data has been successfully saved.',
-    });
-  };
 
   return (
     <>
       <PageHeader title="Student Directory">
-        <Button onClick={handleSave}>
-          <Save className="mr-2 h-4 w-4" />
-          Save
-        </Button>
-        <IntakeStudentDialog onAddStudent={handleAddStudent} />
+        <IntakeStudentDialog />
       </PageHeader>
 
       <div className="flex items-center gap-4 mb-6">
@@ -104,47 +74,60 @@ export default function StudentsPage() {
                 <TableHead>Student ID</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Course</TableHead>
-                <TableHead>Parent Contact</TableHead>
-                <TableHead>Mirror Status</TableHead>
+                <TableHead>Balance</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {students.map((student) => (
-                <TableRow key={student.id}>
-                  <TableCell className="font-mono text-sm">{student.id}</TableCell>
-                  <TableCell className="font-medium">{student.name}</TableCell>
-                  <TableCell>{student.course}</TableCell>
-                  <TableCell>{student.parentName}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className={cn('capitalize', {
-                        'border-green-200 bg-green-100 text-green-800 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300':
-                          student.status === 'Paid',
-                        'border-red-200 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300':
-                          student.status === 'Overdue',
-                        'border-yellow-200 bg-yellow-100 text-yellow-800 dark:border-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300':
-                          student.status === 'Partial',
-                        'border-blue-200 bg-blue-100 text-blue-800 dark:border-blue-700 dark:bg-blue-900/30 dark:text-blue-300':
-                          student.status === 'Pending',
-                      })}
-                    >
-                      {student.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <Send className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {loading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-40" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                    <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+                    <TableCell className="text-right"><Skeleton className="h-8 w-20" /></TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                students?.map((student) => (
+                  <TableRow key={student.id}>
+                    <TableCell className="font-mono text-sm">{student.id.substring(0, 6).toUpperCase()}</TableCell>
+                    <TableCell className="font-medium">{student.name}</TableCell>
+                    <TableCell>{student.course}</TableCell>
+                    <TableCell>{student.balance ? formatCurrency(student.balance) : '-'}</TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="outline"
+                        className={cn('capitalize', {
+                          'border-green-200 bg-green-100 text-green-800 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300':
+                            student.status === 'Paid',
+                          'border-red-200 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300':
+                            student.status === 'Overdue',
+                          'border-yellow-200 bg-yellow-100 text-yellow-800 dark:border-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300':
+                            student.status === 'Partial',
+                          'border-blue-200 bg-blue-100 text-blue-800 dark:border-blue-700 dark:bg-blue-900/30 dark:text-blue-300':
+                            student.status === 'Pending',
+                        })}
+                      >
+                        {student.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Send className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

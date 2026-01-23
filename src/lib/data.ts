@@ -66,30 +66,6 @@ export const instructionLog = [
   },
 ];
 
-export const students = [
-  {
-    id: 'S001',
-    name: 'Arjun Mehta',
-    course: 'Computer Science',
-    parentContact: 'Rajesh Mehta',
-    status: 'Paid',
-  },
-  {
-    id: 'S002',
-    name: 'Sanya Iyer',
-    course: 'Data Science',
-    parentContact: 'Anita Iyer',
-    status: 'Overdue',
-  },
-  {
-    id: 'S003',
-    name: 'Vikram Singh',
-    course: 'UI/UX Design',
-    parentContact: 'Karan Singh',
-    status: 'Partial',
-  },
-];
-
 export const courseData = [
   {
     code: 'C01',

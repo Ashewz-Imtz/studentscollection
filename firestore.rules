@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // For this prototype, we'll allow anyone to read and write to the database.
+    // In a real app, you'd want to secure this down to only authenticated users.
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
