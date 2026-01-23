@@ -21,6 +21,31 @@ import {
   TabsTrigger,
 } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/page-header';
+import { formatCurrency } from '@/lib/utils';
+
+const courseData = [
+  {
+    code: 'C01',
+    name: 'Computer Science',
+    baseFee: 120000,
+    duration: '4 Years',
+    activeStudents: 145,
+  },
+  {
+    code: 'C02',
+    name: 'Data Science',
+    baseFee: 150000,
+    duration: '2 Years',
+    activeStudents: 88,
+  },
+  {
+    code: 'C03',
+    name: 'UI/UX Design',
+    baseFee: 85000,
+    duration: '1 Year',
+    activeStudents: 42,
+  },
+];
 
 export default function OrganizationPage() {
   return (
@@ -165,18 +190,56 @@ g                        fill="black"
             </div>
           </div>
         </TabsContent>
-        <TabsContent value="course-settings">
-          <Card className="mt-6">
-            <CardHeader>
-              <CardTitle>Course Settings</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p>
-                This section is for managing your organization's course
-                structures and details. Functionality to be implemented.
-              </p>
-            </CardContent>
-          </Card>
+        <TabsContent value="course-settings" className="mt-6">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-semibold">
+              Course Fee Structure (Mirrored)
+            </h2>
+            <Button variant="outline">
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Refresh Master Data
+            </Button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {courseData.map((course) => (
+              <Card key={course.code}>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between text-lg font-semibold">
+                    <span className="text-primary">{course.name}</span>
+                    <Badge variant="secondary">{course.code}</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Base Fee:</span>
+                      <span className="font-medium">
+                        {formatCurrency(course.baseFee)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Duration:</span>
+                      <span className="font-medium">{course.duration}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">
+                        Active Students:
+                      </span>
+                      <span className="font-medium">
+                        {course.activeStudents}
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    variant="link"
+                    className="px-0 pt-6 text-primary h-auto"
+                  >
+                    Update Fee Instruction
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </TabsContent>
       </Tabs>
     </>
