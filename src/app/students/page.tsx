@@ -16,16 +16,14 @@ import {
 } from '@/components/ui/table';
 import { students } from '@/lib/data';
 import { cn } from '@/lib/utils';
-import { Plus, Search, FileText, Eye, Send } from 'lucide-react';
+import { Search, FileText, Eye, Send } from 'lucide-react';
+import { IntakeStudentDialog } from '@/components/students/intake-student-dialog';
 
 export default function StudentsPage() {
   return (
     <>
       <PageHeader title="Student Directory">
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Intake Student
-        </Button>
+        <IntakeStudentDialog />
       </PageHeader>
 
       <div className="flex items-center gap-4 mb-6">

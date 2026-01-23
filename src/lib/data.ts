@@ -89,3 +89,27 @@ export const students = [
     status: 'Partial',
   },
 ];
+
+export const courseData = [
+  {
+    code: 'C01',
+    name: 'Computer Science',
+    baseFee: 120000,
+    duration: '4 Years',
+    activeStudents: 145,
+  },
+  {
+    code: 'C02',
+    name: 'Data Science',
+    baseFee: 150000,
+    duration: '2 Years',
+    activeStudents: 88,
+  },
+  {
+    code: 'C03',
+    name: 'UI/UX Design',
+    baseFee: 85000,
+    duration: '1 Year',
+    activeStudents: 42,
+  },
+];
