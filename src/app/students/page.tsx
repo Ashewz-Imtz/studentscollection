@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,16 +17,45 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { students } from '@/lib/data';
+import { students as initialStudents } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import { Search, FileText, Eye, Send } from 'lucide-react';
 import { IntakeStudentDialog } from '@/components/students/intake-student-dialog';
 
+type StudentStatus = 'Paid' | 'Overdue' | 'Partial' | 'Pending';
+
+type Student = {
+  id: string;
+  name: string;
+  course: string;
+  parentContact: string;
+  status: StudentStatus;
+};
+
 export default function StudentsPage() {
+  const [students, setStudents] = useState<Student[]>(
+    initialStudents.map((s) => ({ ...s, status: s.status as StudentStatus }))
+  );
+
+  const handleAddStudent = (newStudentData: {
+    name: string;
+    course: string;
+    parentName: string;
+  }) => {
+    const newStudent: Student = {
+      id: `S${(students.length + 1).toString().padStart(3, '0')}`,
+      name: newStudentData.name,
+      course: newStudentData.course,
+      parentContact: newStudentData.parentName,
+      status: 'Pending',
+    };
+    setStudents((prevStudents) => [...prevStudents, newStudent]);
+  };
+
   return (
     <>
       <PageHeader title="Student Directory">
-        <IntakeStudentDialog />
+        <IntakeStudentDialog onAddStudent={handleAddStudent} />
       </PageHeader>
 
       <div className="flex items-center gap-4 mb-6">
@@ -68,6 +100,8 @@ export default function StudentsPage() {
                           student.status === 'Overdue',
                         'border-yellow-200 bg-yellow-100 text-yellow-800 dark:border-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300':
                           student.status === 'Partial',
+                        'border-blue-200 bg-blue-100 text-blue-800 dark:border-blue-700 dark:bg-blue-900/30 dark:text-blue-300':
+                          student.status === 'Pending',
                       })}
                     >
                       {student.status}

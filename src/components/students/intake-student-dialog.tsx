@@ -45,11 +45,17 @@ const formSchema = z.object({
   parentPhone: z.string().min(10, { message: 'Parent phone number must be at least 10 digits.' }),
 });
 
-export function IntakeStudentDialog() {
+type FormValues = z.infer<typeof formSchema>;
+
+type IntakeStudentDialogProps = {
+  onAddStudent: (values: FormValues) => void;
+};
+
+export function IntakeStudentDialog({ onAddStudent }: IntakeStudentDialogProps) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
@@ -61,11 +67,8 @@ export function IntakeStudentDialog() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    // Here you would typically handle the form submission,
-    // e.g., send data to your backend.
-    // For now, we'll just show a success toast and close the dialog.
+  function onSubmit(values: FormValues) {
+    onAddStudent(values);
     toast({
       title: 'Student Intake Successful',
       description: `${values.name} has been added to the student directory.`,
