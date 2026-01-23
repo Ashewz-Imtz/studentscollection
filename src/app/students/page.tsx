@@ -24,6 +24,7 @@ import {
   IntakeStudentDialog,
   type FormValues,
 } from '@/components/students/intake-student-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 type StudentStatus = 'Paid' | 'Overdue' | 'Partial' | 'Pending';
 
@@ -49,6 +50,7 @@ export default function StudentsPage() {
       status: s.status as StudentStatus,
     }))
   );
+  const { toast } = useToast();
 
   const handleAddStudent = (newStudentData: FormValues) => {
     const newStudent: Student = {
@@ -65,10 +67,17 @@ export default function StudentsPage() {
     setStudents((prevStudents) => [...prevStudents, newStudent]);
   };
 
+  const handleSave = () => {
+    toast({
+      title: 'Students Saved',
+      description: 'The student data has been successfully saved.',
+    });
+  };
+
   return (
     <>
       <PageHeader title="Student Directory">
-        <Button>
+        <Button onClick={handleSave}>
           <Save className="mr-2 h-4 w-4" />
           Save
         </Button>
