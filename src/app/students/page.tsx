@@ -39,9 +39,10 @@ export type Student = {
   joiningDate?: string;
   address?: string;
   status: StudentStatus;
+  payment_mode?: 'Full' | 'Installment' | 'Finance';
   installment_plan_id?: string;
   next_due_date?: string;
-  installment_status?: 'On Track' | 'Overdue';
+  installment_status?: 'On Track' | 'Overdue' | 'Paid';
   installment_type?: 'Monthly' | 'Weekly' | 'Custom';
   finance_provider?: string;
 };
@@ -63,10 +64,11 @@ export default function StudentsPage() {
     const finance: Student[] = [];
     if (students) {
       students.forEach((student) => {
-        if (student.installment_plan_id) {
+        // Prioritize finance/installment students
+        if (student.installment_plan_id || student.finance_provider) {
           finance.push(student);
         } else if (
-          (student.balance && student.balance > 0) ||
+          (student.balance != null && student.balance > 0) ||
           student.status === 'Pending' ||
           student.status === 'Partial' ||
           student.status === 'Overdue'
@@ -127,7 +129,7 @@ export default function StudentsPage() {
           className={cn('capitalize', {
             'border-green-500/20 bg-green-500/10 text-green-700 dark:border-green-500/30 dark:bg-green-500/20 dark:text-green-400':
               student.status === 'Paid',
-            'border-destructive/20 bg-destructive/10 text-destructive-foreground-intense dark:border-destructive/30 dark:bg-destructive/20 dark:text-red-400':
+            'border-red-500/20 bg-red-500/10 text-red-700 dark:border-red-500/30 dark:bg-red-500/20 dark:text-red-400':
               student.status === 'Overdue',
             'border-yellow-500/20 bg-yellow-500/10 text-yellow-700 dark:border-yellow-500/30 dark:bg-yellow-500/20 dark:text-yellow-400':
               student.status === 'Partial',
@@ -168,8 +170,10 @@ export default function StudentsPage() {
             className={cn('capitalize', {
                 'border-blue-500/20 bg-blue-500/10 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-400':
                 student.installment_status === 'On Track',
-                'border-destructive/20 bg-destructive/10 text-destructive-foreground-intense dark:border-destructive/30 dark:bg-destructive/20 dark:text-red-400':
+                'border-red-500/20 bg-red-500/10 text-red-700 dark:border-red-500/30 dark:bg-red-500/20 dark:text-red-400':
                 student.installment_status === 'Overdue',
+                 'border-green-500/20 bg-green-500/10 text-green-700 dark:border-green-500/30 dark:bg-green-500/20 dark:text-green-400':
+                student.installment_status === 'Paid',
             })}
         >
             {student.installment_status}
@@ -205,16 +209,16 @@ export default function StudentsPage() {
         <TabsList className="grid w-full grid-cols-3 max-w-lg mb-6">
           <TabsTrigger value="pending" className="flex gap-2">
             Pending Fees
-            <Badge variant="secondary">{pendingStudents.length}</Badge>
+            <Badge variant={activeTab === 'pending' ? 'default' : 'secondary'} className="text-white">{pendingStudents.length}</Badge>
           </TabsTrigger>
           <TabsTrigger value="paid" className="flex gap-2">
             Paid Fees
-            <Badge variant="secondary">{paidStudents.length}</Badge>
+            <Badge variant={activeTab === 'paid' ? 'default' : 'secondary'} className="text-white">{paidStudents.length}</Badge>
           </TabsTrigger>
           <TabsTrigger value="finance" className="flex gap-2">
             <Wallet className="h-4 w-4" />
             Finance / Installments
-            <Badge variant="secondary">{financeStudents.length}</Badge>
+            <Badge variant={activeTab === 'finance' ? 'default' : 'secondary'} className="text-white">{financeStudents.length}</Badge>
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -268,38 +272,29 @@ export default function StudentsPage() {
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <TableRow key={i}>
-                    <TableCell>
-                      <Skeleton className="h-4 w-20" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-4 w-32" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-4 w-40" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-4 w-24" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-6 w-20 rounded-full" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-4 w-24" />
-                    </TableCell>
-                     {activeTab === 'finance' && <>
-                        <TableCell>
-                            <Skeleton className="h-4 w-24" />
-                        </TableCell>
-                        <TableCell>
-                            <Skeleton className="h-6 w-20 rounded-full" />
-                        </TableCell>
-                        <TableCell>
-                            <Skeleton className="h-4 w-24" />
-                        </TableCell>
-                     </>}
-                    <TableCell className="text-right">
-                      <Skeleton className="h-8 w-20" />
-                    </TableCell>
+                    {activeTab === 'finance' ? (
+                      <>
+                        <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-40" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                        <TableCell className="text-right"><Skeleton className="h-8 w-20" /></TableCell>
+                      </>
+                    ) : (
+                      <>
+                        <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-40" /></TableCell>
+                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+                        <TableCell className="text-right"><Skeleton className="h-8 w-20" /></TableCell>
+                      </>
+                    )}
                   </TableRow>
                 ))
               ) : displayedStudents.length > 0 ? (

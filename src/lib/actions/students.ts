@@ -8,9 +8,10 @@ type StudentData = FormValues & {
     status: 'Paid' | 'Partial' | 'Pending';
     createdAt: any;
     id: string;
+    payment_mode: 'Full';
 };
 
-export async function addStudent(db: Firestore, data: FormValues): Promise<void> {
+export function addStudent(db: Firestore, data: FormValues): Promise<void> {
     const feeAmount = data.feeAmount || 0;
     const paidAmount = data.paidAmount || 0;
     const balance = feeAmount - paidAmount;
@@ -25,23 +26,24 @@ export async function addStudent(db: Firestore, data: FormValues): Promise<void>
 
     const studentData: StudentData = {
         ...data,
-        joiningDate: data.joiningDate ? data.joiningDate.toISOString().split('T')[0] : null,
+        joiningDate: data.joiningDate ? data.joiningDate.toISOString().split('T')[0] : undefined,
         balance,
         status,
         createdAt: serverTimestamp(),
         id: newDocRef.id,
+        payment_mode: 'Full',
     };
     
-    try {
-        await setDoc(newDocRef, studentData);
-    } catch (serverError: any) {
-        const permissionError = new FirestorePermissionError({
-            path: newDocRef.path,
-            operation: 'create',
-            requestResourceData: studentData,
+    // The promise is returned to the caller, which will await it.
+    return setDoc(newDocRef, studentData)
+        .catch((serverError: any) => {
+            const permissionError = new FirestorePermissionError({
+                path: newDocRef.path,
+                operation: 'create',
+                requestResourceData: studentData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            // Re-throw the original error to be caught by the calling function
+            throw serverError;
         });
-        errorEmitter.emit('permission-error', permissionError);
-        // Re-throw the original error to be caught by the calling function
-        throw serverError;
-    }
 }

@@ -51,6 +51,11 @@
                     "type": "string",
                     "enum": ["Paid", "Overdue", "Partial", "Pending"]
                 },
+                "payment_mode": {
+                    "type": "string",
+                    "enum": ["Full", "Installment", "Finance"],
+                    "description": "The mode of payment for the student's fees."
+                },
                 "installment_plan_id": {
                     "type": "string",
                     "description": "ID of the installment plan, if any."
@@ -62,7 +67,7 @@
                 },
                 "installment_status": {
                     "type": "string",
-                    "enum": ["On Track", "Overdue"],
+                    "enum": ["On Track", "Overdue", "Paid"],
                     "description": "Status of their installment plan."
                 },
                 "installment_type": {
