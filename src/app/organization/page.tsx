@@ -48,7 +48,7 @@ export default function OrganizationPage() {
                     <span>Fee Collection Bank Account</span>
                     <Badge
                       variant="outline"
-                      className="border-green-500 bg-green-50 text-green-700 dark:border-green-500/50 dark:bg-green-900/20 dark:text-green-400"
+                      className="border-green-500/20 bg-green-500/10 text-green-700 dark:border-green-500/30 dark:bg-green-500/20 dark:text-green-400"
                     >
                       Verified Account
                     </Badge>
@@ -82,7 +82,7 @@ export default function OrganizationPage() {
                     </div>
                   </div>
 
-                  <Alert className="bg-orange-50 border-orange-200 text-orange-800 dark:bg-orange-900/30 dark:border-orange-700 dark:text-orange-300 [&>svg]:text-orange-500">
+                  <Alert className="bg-orange-500/10 border-orange-500/20 text-orange-700 dark:bg-orange-500/20 dark:border-orange-500/30 dark:text-orange-400 [&>svg]:text-orange-500">
                     <AlertTriangle className="h-4 w-4" />
                     <AlertDescription>
                       Bank details are mirrored directly from Co-Book AI

@@ -102,13 +102,13 @@ export default function StudentsPage() {
                       <Badge
                         variant="outline"
                         className={cn('capitalize', {
-                          'border-green-200 bg-green-100 text-green-800 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300':
+                          'border-green-500/20 bg-green-500/10 text-green-700 dark:border-green-500/30 dark:bg-green-500/20 dark:text-green-400':
                             student.status === 'Paid',
-                          'border-red-200 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300':
+                          'border-destructive/20 bg-destructive/10 text-destructive-foreground-intense dark:border-destructive/30 dark:bg-destructive/20 dark:text-red-400':
                             student.status === 'Overdue',
-                          'border-yellow-200 bg-yellow-100 text-yellow-800 dark:border-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300':
+                          'border-yellow-500/20 bg-yellow-500/10 text-yellow-700 dark:border-yellow-500/30 dark:bg-yellow-500/20 dark:text-yellow-400':
                             student.status === 'Partial',
-                          'border-blue-200 bg-blue-100 text-blue-800 dark:border-blue-700 dark:bg-blue-900/30 dark:text-blue-300':
+                          'border-blue-500/20 bg-blue-500/10 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-400':
                             student.status === 'Pending',
                         })}
                       >

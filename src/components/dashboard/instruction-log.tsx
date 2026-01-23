@@ -41,12 +41,13 @@ export function InstructionLog() {
                 </TableCell>
                 <TableCell>
                   <Badge
+                    variant="outline"
                     className={cn({
-                      'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300':
+                      'border-green-500/20 bg-green-500/10 text-green-700 dark:border-green-500/30 dark:bg-green-500/20 dark:text-green-400':
                         log.status === 'Success',
-                      'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300':
+                      'border-yellow-500/20 bg-yellow-500/10 text-yellow-700 dark:border-yellow-500/30 dark:bg-yellow-500/20 dark:text-yellow-400':
                         log.status === 'Pending',
-                      'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300':
+                      'border-destructive/20 bg-destructive/10 text-destructive-foreground-intense dark:border-destructive/30 dark:bg-destructive/20 dark:text-red-400':
                         log.status === 'Failed',
                     })}
                   >
