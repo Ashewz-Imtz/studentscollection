@@ -20,33 +20,46 @@ import {
 import { students as initialStudents } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import { Search, FileText, Eye, Send } from 'lucide-react';
-import { IntakeStudentDialog } from '@/components/students/intake-student-dialog';
+import {
+  IntakeStudentDialog,
+  type FormValues,
+} from '@/components/students/intake-student-dialog';
 
 type StudentStatus = 'Paid' | 'Overdue' | 'Partial' | 'Pending';
 
 type Student = {
   id: string;
   name: string;
+  email?: string;
+  phone?: string;
   course: string;
-  parentContact: string;
+  parentName: string;
+  parentEmail?: string;
+  parentPhone?: string;
   status: StudentStatus;
 };
 
 export default function StudentsPage() {
   const [students, setStudents] = useState<Student[]>(
-    initialStudents.map((s) => ({ ...s, status: s.status as StudentStatus }))
+    initialStudents.map((s) => ({
+      id: s.id,
+      name: s.name,
+      course: s.course,
+      parentName: s.parentContact,
+      status: s.status as StudentStatus,
+    }))
   );
 
-  const handleAddStudent = (newStudentData: {
-    name: string;
-    course: string;
-    parentName: string;
-  }) => {
+  const handleAddStudent = (newStudentData: FormValues) => {
     const newStudent: Student = {
       id: `S${(students.length + 1).toString().padStart(3, '0')}`,
       name: newStudentData.name,
+      email: newStudentData.email,
+      phone: newStudentData.phone,
       course: newStudentData.course,
-      parentContact: newStudentData.parentName,
+      parentName: newStudentData.parentName,
+      parentEmail: newStudentData.parentEmail,
+      parentPhone: newStudentData.parentPhone,
       status: 'Pending',
     };
     setStudents((prevStudents) => [...prevStudents, newStudent]);
@@ -89,7 +102,7 @@ export default function StudentsPage() {
                   <TableCell className="font-mono text-sm">{student.id}</TableCell>
                   <TableCell className="font-medium">{student.name}</TableCell>
                   <TableCell>{student.course}</TableCell>
-                  <TableCell>{student.parentContact}</TableCell>
+                  <TableCell>{student.parentName}</TableCell>
                   <TableCell>
                     <Badge
                       variant="outline"

@@ -45,7 +45,7 @@ const formSchema = z.object({
   parentPhone: z.string().min(10, { message: 'Parent phone number must be at least 10 digits.' }),
 });
 
-type FormValues = z.infer<typeof formSchema>;
+export type FormValues = z.infer<typeof formSchema>;
 
 type IntakeStudentDialogProps = {
   onAddStudent: (values: FormValues) => void;
