@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Plus } from 'lucide-react';
-import { courseData } from '@/lib/data';
+import { courseData, batchData } from '@/lib/data';
 import { ScrollArea } from '../ui/scroll-area';
 import { Textarea } from '../ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -194,9 +194,20 @@ export function IntakeStudentDialog() {
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>Batch</FormLabel>
-                            <FormControl>
-                                <Input placeholder="e.g. 2024-A" {...field} />
-                            </FormControl>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a batch" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                {batchData.map((batch) => (
+                                    <SelectItem key={batch.value} value={batch.value}>
+                                    {batch.label}
+                                    </SelectItem>
+                                ))}
+                                </SelectContent>
+                            </Select>
                             <FormMessage />
                             </FormItem>
                         )}

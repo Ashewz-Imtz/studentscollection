@@ -89,3 +89,17 @@ export const courseData = [
     activeStudents: 42,
   },
 ];
+
+export const batchData = [
+  { value: '2024-A', label: '2024 Section A' },
+  { value: '2024-B', label: '2024 Section B' },
+  { value: '2024-C', label: '2024 Section C' },
+  { value: '2024-D', label: '2024 Section D' },
+  { value: '2023-A', label: '2023 Section A' },
+  { value: '2023-B', label: '2023 Section B' },
+  { value: '2023-C', label: '2023 Section C' },
+  { value: '2022-A', label: '2022 Section A' },
+  { value: '2022-B', label: '2022 Section B' },
+  { value: '2021-A', label: '2021 Section A' },
+  { value: '2020-A', label: '2020 Section A' },
+];
