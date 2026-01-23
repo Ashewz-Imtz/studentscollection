@@ -1,15 +1,13 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import { collection } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useFirestore } from '@/firebase';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/page-header';
 import {
@@ -20,6 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/tabs';
 import { cn, formatCurrency } from '@/lib/utils';
 import { Search, FileText, Eye, Send } from 'lucide-react';
 import { IntakeStudentDialog } from '@/components/students/intake-student-dialog';
@@ -48,16 +51,78 @@ export default function StudentsPage() {
     firestore ? collection(firestore, 'students') : null
   );
 
+  const [activeTab, setActiveTab] = useState('pending');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const { pendingStudents, paidStudents } = useMemo(() => {
+    const pending: Student[] = [];
+    const paid: Student[] = [];
+    if (students) {
+      students.forEach((student) => {
+        if (
+          (student.balance && student.balance > 0) ||
+          student.status === 'Pending' ||
+          student.status === 'Partial' ||
+          student.status === 'Overdue'
+        ) {
+          pending.push(student);
+        } else {
+          paid.push(student);
+        }
+      });
+    }
+    return { pendingStudents: pending, paidStudents: paid };
+  }, [students]);
+
+  const displayedStudents = useMemo(() => {
+    const listToFilter =
+      activeTab === 'pending' ? pendingStudents : paidStudents;
+    if (!searchQuery) {
+      return listToFilter;
+    }
+    return listToFilter.filter(
+      (s) =>
+        s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        s.id.substring(0, 6).toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [activeTab, pendingStudents, paidStudents, searchQuery]);
+
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(event.target.value);
+  };
+
   return (
     <>
       <PageHeader title="Student Directory">
         <IntakeStudentDialog />
       </PageHeader>
 
+      <Tabs 
+        defaultValue="pending"
+        onValueChange={(value) => setActiveTab(value as 'pending' | 'paid')}
+        className="mt-4"
+      >
+        <TabsList className="grid w-full grid-cols-2 max-w-sm mb-6">
+          <TabsTrigger value="pending" className="flex gap-2">
+            Pending Fees
+            <Badge variant="secondary">{pendingStudents.length}</Badge>
+          </TabsTrigger>
+          <TabsTrigger value="paid" className="flex gap-2">
+            Paid Fees
+            <Badge variant="secondary">{paidStudents.length}</Badge>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
       <div className="flex items-center gap-4 mb-6">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search by name, ID or parent..." className="pl-10" />
+          <Input
+            placeholder="Search by name or ID..."
+            className="pl-10"
+            value={searchQuery}
+            onChange={handleSearchChange}
+          />
         </div>
         <span className="text-sm text-muted-foreground">Or</span>
         <Button variant="outline">
@@ -83,21 +148,37 @@ export default function StudentsPage() {
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <TableRow key={i}>
-                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
-                    <TableCell className="text-right"><Skeleton className="h-8 w-20" /></TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-20" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-32" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-40" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-24" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-6 w-20 rounded-full" />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Skeleton className="h-8 w-20" />
+                    </TableCell>
                   </TableRow>
                 ))
               ) : (
-                students?.map((student) => (
+                displayedStudents?.map((student) => (
                   <TableRow key={student.id}>
-                    <TableCell className="font-mono text-sm">{student.id.substring(0, 6).toUpperCase()}</TableCell>
+                    <TableCell className="font-mono text-sm">
+                      {student.id.substring(0, 6).toUpperCase()}
+                    </TableCell>
                     <TableCell className="font-medium">{student.name}</TableCell>
                     <TableCell>{student.course}</TableCell>
-                    <TableCell>{student.balance ? formatCurrency(student.balance) : '-'}</TableCell>
+                    <TableCell>
+                      {student.balance != null ? formatCurrency(student.balance) : '-'}
+                    </TableCell>
                     <TableCell>
                       <Badge
                         variant="outline"
@@ -127,6 +208,13 @@ export default function StudentsPage() {
                     </TableCell>
                   </TableRow>
                 ))
+              )}
+               {!loading && displayedStudents.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-24 text-center">
+                    No students found.
+                  </TableCell>
+                </TableRow>
               )}
             </TableBody>
           </Table>
