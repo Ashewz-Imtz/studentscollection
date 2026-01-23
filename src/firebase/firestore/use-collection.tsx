@@ -1,22 +1,26 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { onSnapshot, Query, DocumentData, collection, getDocs, queryEqual } from 'firebase/firestore';
+import { onSnapshot, Query, queryEqual } from 'firebase/firestore';
 
 export function useCollection<T>(query: Query | null) {
   const [data, setData] = useState<T[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  const queryRef = useRef<Query | null>(query);
-
-  useEffect(() => {
-    if (query && !queryEqual(queryRef.current || query, query)) {
-        queryRef.current = query;
+  const queryRef = useRef<Query | null>(null);
+  // The query object from collection() can be unstable.
+  // We use queryEqual to only update our stored ref if the query has actually changed.
+  if (query) {
+    if (!queryRef.current || !queryEqual(queryRef.current, query)) {
+      queryRef.current = query;
     }
-  }, [query]);
+  } else {
+    queryRef.current = null;
+  }
+  const stableQuery = queryRef.current;
 
   useEffect(() => {
-    if (!queryRef.current) {
+    if (!stableQuery) {
       setData([]);
       setLoading(false);
       return;
@@ -24,34 +28,23 @@ export function useCollection<T>(query: Query | null) {
 
     setLoading(true);
 
-    // Initial fetch to get the loading state right
-    getDocs(queryRef.current)
-      .then(snapshot => {
-        const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as unknown as T));
-        setData(docs);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError(err);
-        setLoading(false);
-      });
-
-    // Listen for real-time updates
     const unsubscribe = onSnapshot(
-      queryRef.current,
+      stableQuery,
       (snapshot) => {
         const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as unknown as T));
         setData(docs);
+        setLoading(false);
         setError(null);
       },
       (err) => {
         console.error(err);
         setError(err);
+        setLoading(false);
       }
     );
 
     return () => unsubscribe();
-  }, [queryRef.current]);
+  }, [stableQuery]);
 
   return { data, loading, error };
 }

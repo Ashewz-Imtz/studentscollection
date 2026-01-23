@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { onSnapshot, DocumentReference, doc, getDoc,
+import { onSnapshot, DocumentReference,
     // @ts-ignore
     refEqual, 
 } from 'firebase/firestore';
@@ -10,57 +10,47 @@ export function useDoc<T>(ref: DocumentReference | null) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  const refRef = useRef<DocumentReference | null>(ref);
-
-  useEffect(() => {
-    if (ref && !refEqual(refRef.current || ref, ref)) {
-        refRef.current = ref;
+  const docRef = useRef<DocumentReference | null>(null);
+  // The ref object from doc() can be unstable.
+  // We use refEqual to only update our stored ref if the path has actually changed.
+  if (ref) {
+    if (!docRef.current || !refEqual(docRef.current, ref)) {
+      docRef.current = ref;
     }
-  }, [ref]);
+  } else {
+      docRef.current = null;
+  }
+  const stableRef = docRef.current;
 
   useEffect(() => {
-    if (!refRef.current) {
+    if (!stableRef) {
       setData(null);
       setLoading(false);
       return;
     }
 
     setLoading(true);
-    
-    // Initial fetch for loading state
-    getDoc(refRef.current)
-      .then(docSnap => {
-        if (docSnap.exists()) {
-          setData({ id: docSnap.id, ...docSnap.data() } as T);
-        } else {
-          setData(null);
-        }
-        setLoading(false);
-      })
-      .catch(err => {
-        setError(err);
-        setLoading(false);
-      });
 
-    // Real-time listener
     const unsubscribe = onSnapshot(
-      refRef.current,
+      stableRef,
       (docSnap) => {
         if (docSnap.exists()) {
           setData({ id: docSnap.id, ...docSnap.data() } as T);
         } else {
           setData(null);
         }
+        setLoading(false);
         setError(null);
       },
       (err) => {
         console.error(err);
         setError(err);
+        setLoading(false);
       }
     );
 
     return () => unsubscribe();
-  }, [refRef.current]);
+  }, [stableRef]);
 
   return { data, loading, error };
 }
