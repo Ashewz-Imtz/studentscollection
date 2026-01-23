@@ -1,4 +1,4 @@
-import { collection, doc, writeBatch, serverTimestamp, setDoc, updateDoc, type Firestore } from "firebase/firestore";
+import { collection, doc, writeBatch, serverTimestamp, setDoc, type Firestore } from "firebase/firestore";
 import type { FormValues } from "@/components/students/intake-student-dialog";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
@@ -46,7 +46,7 @@ export async function addStudent(db: Firestore, data: FormValues): Promise<void>
     const paidAmount = data.paidAmount || 0;
     const balance = feeAmount - paidAmount;
 
-    let status: 'Paid' | 'Partial' | 'Pending' = 'Pending';
+    let status: 'Paid' | 'Partial' | 'Pending' | 'Overdue' = 'Pending';
     if (paidAmount > 0) {
         status = balance <= 0 ? 'Paid' : 'Partial';
     }
@@ -71,7 +71,7 @@ export async function addStudent(db: Firestore, data: FormValues): Promise<void>
     if (data.payment_mode === 'Installment') {
         studentData.installment_type = data.installment_type;
         studentData.number_of_installments = data.number_of_installments;
-        studentData.installment_start_date = data.installment_start_date ? data.installment_start_date.toISOString().split('T')[0] : undefined;
+        studentData.installment_start_date = data.installment_start_date;
         studentData.installment_plan_id = newDocRef.id; // Link to the student doc id to activate filter
         studentData.installment_status = 'On Track';
         studentData.next_due_date = studentData.installment_start_date;
@@ -80,7 +80,7 @@ export async function addStudent(db: Firestore, data: FormValues): Promise<void>
         studentData.finance_reference_id = data.finance_reference_id;
         studentData.finance_amount = data.finance_amount;
         studentData.emi_amount = data.emi_amount;
-        studentData.next_due_date = data.emi_due_date ? data.emi_due_date.toISOString().split('T')[0] : undefined;
+        studentData.next_due_date = data.emi_due_date;
     }
     
     try {
@@ -94,7 +94,7 @@ export async function addStudent(db: Firestore, data: FormValues): Promise<void>
         ) {
             await createInstallments(db, newDocRef.id, balance, {
                 numberOfInstallments: data.number_of_installments,
-                startDate: data.installment_start_date,
+                startDate: new Date(data.installment_start_date),
                 installmentType: data.installment_type
             });
         }

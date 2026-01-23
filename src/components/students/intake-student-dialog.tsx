@@ -6,8 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { addStudent } from '@/lib/actions/students';
 import { useFirestore } from '@/firebase';
-import { format } from "date-fns"
-import { Calendar as CalendarIcon } from "lucide-react"
 
 import { Button } from '@/components/ui/button';
 import {
@@ -41,9 +39,6 @@ import { Plus } from 'lucide-react';
 import { courseData, batchData, financeProviders } from '@/lib/data';
 import { ScrollArea } from '../ui/scroll-area';
 import { Textarea } from '../ui/textarea';
-import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
-import { cn } from '@/lib/utils';
-import { Calendar } from '../ui/calendar';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Separator } from '../ui/separator';
 
@@ -66,13 +61,13 @@ const formSchema = z.object({
   // Installment fields
   installment_type: z.enum(['Monthly', 'Weekly', 'Custom']).optional(),
   number_of_installments: z.coerce.number().optional(),
-  installment_start_date: z.date().optional(),
+  installment_start_date: z.string().optional(),
 
   // Finance fields
   finance_provider: z.string().optional(),
   finance_reference_id: z.string().optional(),
   finance_amount: z.coerce.number().optional(),
-  emi_due_date: z.date().optional(),
+  emi_due_date: z.string().optional(),
   emi_amount: z.coerce.number().optional(),
 
 }).superRefine((data, ctx) => {
@@ -425,26 +420,11 @@ export function IntakeStudentDialog() {
                                     control={form.control}
                                     name="installment_start_date"
                                     render={({ field }) => (
-                                        <FormItem className="flex flex-col">
+                                        <FormItem>
                                         <FormLabel>Start Date *</FormLabel>
-                                        <Popover>
-                                            <PopoverTrigger asChild>
-                                                <FormControl>
-                                                    <Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                                                        {field.value ? format(field.value, "dd/MM/yyyy") : <span>Pick a date</span>}
-                                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                                    </Button>
-                                                </FormControl>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="w-auto p-0" align="start">
-                                                <Calendar 
-                                                    mode="single" 
-                                                    selected={field.value} 
-                                                    onSelect={field.onChange} 
-                                                    disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                                                    initialFocus />
-                                            </PopoverContent>
-                                        </Popover>
+                                        <FormControl>
+                                            <Input placeholder="YYYY-MM-DD" {...field} />
+                                        </FormControl>
                                         <FormMessage />
                                         </FormItem>
                                     )}
@@ -521,26 +501,11 @@ export function IntakeStudentDialog() {
                                     control={form.control}
                                     name="emi_due_date"
                                     render={({ field }) => (
-                                        <FormItem className="flex flex-col">
+                                        <FormItem>
                                         <FormLabel>Next EMI Due Date</FormLabel>
-                                        <Popover>
-                                            <PopoverTrigger asChild>
-                                                <FormControl>
-                                                    <Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                                                        {field.value ? format(field.value, "dd/MM/yyyy") : <span>Pick a date</span>}
-                                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                                    </Button>
-                                                </FormControl>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="w-auto p-0" align="start">
-                                                <Calendar 
-                                                    mode="single" 
-                                                    selected={field.value} 
-                                                    onSelect={field.onChange}
-                                                    disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                                                    initialFocus />
-                                            </PopoverContent>
-                                        </Popover>
+                                        <FormControl>
+                                            <Input placeholder="YYYY-MM-DD" {...field} />
+                                        </FormControl>
                                         <FormMessage />
                                         </FormItem>
                                     )}
