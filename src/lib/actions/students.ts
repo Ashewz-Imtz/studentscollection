@@ -1,6 +1,6 @@
 'use server';
 
-import { addDoc, collection, doc, Firestore, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, doc, Firestore, serverTimestamp, setDoc } from "firebase/firestore";
 import type { FormValues } from "@/components/students/intake-student-dialog";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
@@ -11,7 +11,7 @@ type StudentData = FormValues & {
     createdAt: any;
 };
 
-export async function addStudent(db: Firestore, data: FormValues) {
+export function addStudent(db: Firestore, data: FormValues) {
     const feeAmount = data.feeAmount || 0;
     const paidAmount = data.paidAmount || 0;
     const balance = feeAmount - paidAmount;
@@ -33,7 +33,7 @@ export async function addStudent(db: Firestore, data: FormValues) {
         id: newDocRef.id,
     };
     
-    setDoc(newDocRef, studentData)
+    return setDoc(newDocRef, studentData)
         .catch(async (serverError) => {
             const permissionError = new FirestorePermissionError({
                 path: newDocRef.path,
