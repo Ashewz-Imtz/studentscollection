@@ -1,9 +1,8 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { onSnapshot, DocumentReference,
-    // @ts-ignore
-    refEqual, 
-} from 'firebase/firestore';
+import { onSnapshot, DocumentReference, refEqual } from 'firebase/firestore';
+import { errorEmitter } from '../error-emitter';
+import { FirestorePermissionError } from '../errors';
 
 export function useDoc<T>(ref: DocumentReference | null) {
   const [data, setData] = useState<T | null>(null);
@@ -42,8 +41,16 @@ export function useDoc<T>(ref: DocumentReference | null) {
         setLoading(false);
         setError(null);
       },
-      (err) => {
-        console.error(err);
+      async (err: any) => {
+        if (err.code === 'permission-denied' && stableRef) {
+            const permissionError = new FirestorePermissionError({
+              path: stableRef.path,
+              operation: 'get',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        } else {
+            console.error(err);
+        }
         setError(err);
         setLoading(false);
       }

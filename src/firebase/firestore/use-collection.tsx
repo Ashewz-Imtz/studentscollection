@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
 import { onSnapshot, Query, queryEqual } from 'firebase/firestore';
+import { errorEmitter } from '../error-emitter';
+import { FirestorePermissionError } from '../errors';
 
 export function useCollection<T>(query: Query | null) {
   const [data, setData] = useState<T[] | null>(null);
@@ -36,8 +38,18 @@ export function useCollection<T>(query: Query | null) {
         setLoading(false);
         setError(null);
       },
-      (err) => {
-        console.error(err);
+      async (err: any) => {
+        // NOTE: A query path is not easily available on the query object.
+        // We can't provide full context to FirestorePermissionError.
+        if (err.code === 'permission-denied') {
+          const permissionError = new FirestorePermissionError({
+            path: 'unknown (collection query)',
+            operation: 'list',
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        } else {
+            console.error(err);
+        }
         setError(err);
         setLoading(false);
       }
