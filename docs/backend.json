@@ -75,9 +75,35 @@
                     "enum": ["Monthly", "Weekly", "Custom"],
                     "description": "Type of installment plan."
                 },
+                "number_of_installments": {
+                    "type": "number",
+                    "description": "Total number of installments for a plan."
+                },
+                "installment_start_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Start date for an installment plan."
+                },
                 "finance_provider": {
                     "type": "string",
                     "description": "Name of the external finance provider, if any."
+                },
+                "finance_reference_id": {
+                    "type": "string",
+                    "description": "Reference or agreement ID from the finance provider."
+                },
+                "finance_amount": {
+                    "type": "number",
+                    "description": "The amount approved by the finance provider."
+                },
+                "emi_amount": {
+                    "type": "number",
+                    "description": "The EMI amount for a financed fee."
+                },
+                "emi_due_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Due date for the next EMI payment."
                 }
             },
             "required": [

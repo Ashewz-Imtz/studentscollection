@@ -208,3 +208,13 @@ export const batchData = [
   { value: '2021-A', label: '2021 Section A' },
   { value: '2020-A', label: '2020 Section A' },
 ];
+
+export const financeProviders = [
+  'Bajaj Finserv',
+  'HDB Financial Services',
+  'ICICI Bank',
+  'Kotak Mahindra Bank',
+  'Propelld',
+  'Financepeer',
+  'Other',
+];
