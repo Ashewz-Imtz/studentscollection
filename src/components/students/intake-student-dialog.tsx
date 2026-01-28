@@ -59,7 +59,7 @@ const formSchema = z.object({
   payment_mode: z.enum(['Full', 'Installment', 'Finance']),
   
   // Installment fields
-  installment_type: z.enum(['Monthly', 'Weekly', 'Custom']).optional(),
+  installment_type: z.string().optional(),
   number_of_installments: z.coerce.number().optional(),
   installment_start_date: z.string().optional(),
 
@@ -116,10 +116,10 @@ export function IntakeStudentDialog() {
       feeAmount: '' as any,
       paidAmount: '' as any,
       payment_mode: 'Full',
-      installment_type: undefined,
+      installment_type: '',
       number_of_installments: '' as any,
       installment_start_date: '',
-      finance_provider: undefined,
+      finance_provider: '',
       finance_reference_id: '',
       finance_amount: '' as any,
       emi_amount: '' as any,
@@ -265,7 +265,7 @@ export function IntakeStudentDialog() {
                             render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Course *</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={field.onChange} value={field.value}>
                                     <FormControl>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Select a course" />
@@ -289,7 +289,7 @@ export function IntakeStudentDialog() {
                             render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Batch</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={field.onChange} value={field.value}>
                                     <FormControl>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Select a batch" />
@@ -324,7 +324,7 @@ export function IntakeStudentDialog() {
                                 <FormControl>
                                     <RadioGroup
                                     onValueChange={field.onChange}
-                                    defaultValue={field.value}
+                                    value={field.value}
                                     className="flex flex-col sm:flex-row gap-4"
                                     >
                                     <FormItem className="flex items-center space-x-3 space-y-0">
@@ -400,7 +400,7 @@ export function IntakeStudentDialog() {
                                     render={({ field }) => (
                                         <FormItem>
                                         <FormLabel>Installment Type *</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
                                             </FormControl>
@@ -455,7 +455,7 @@ export function IntakeStudentDialog() {
                                     render={({ field }) => (
                                         <FormItem>
                                         <FormLabel>Finance Provider *</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger><SelectValue placeholder="Select a provider" /></SelectTrigger>
                                             </FormControl>
